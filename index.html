@@ -208,6 +208,22 @@ body.v-tablet .stcards,body.v-desktop .stcards{grid-template-columns:repeat(4,1f
 .sti:hover{background:#f3f7fb}
 .sti .d{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);min-width:78px}
 .sti b{display:block;font-size:14px}.sti span{font-size:12.5px;color:var(--muted)}
+.cmic{width:20px;height:20px;vertical-align:-4px}
+.cmtask{margin:4px 0 2px;font-size:17px;line-height:1.3}
+.thread{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;padding:4px 2px 10px}
+.msg{max-width:88%;background:#eef2f6;border-radius:14px 14px 14px 4px;padding:9px 12px;align-self:flex-start}
+.msg.mine{align-self:flex-end;background:#dbeafe;border-radius:14px 14px 4px 14px}
+.msg.byceo{border:2px solid var(--navy)}
+.msg .who{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--dhis3)}
+.msg .who .tag{background:var(--navy);color:#fff;border-radius:6px;padding:1px 6px;font-size:10.5px;letter-spacing:.06em}
+.msg p{margin:3px 0 2px;white-space:pre-wrap;word-break:break-word}
+.msg time{font-size:11px;color:var(--muted)}
+.cmform textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:12px;padding:10px;resize:vertical;font-size:15px}
+.cmrow{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px}
+.cmrow .hint{margin:0}
+.cmbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);color:var(--dhis3);font-weight:700;font-size:13px}
+.cmbtn.has{border-color:var(--navy);background:#eef2ff}
+.cmbtn svg.u{width:18px;height:18px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--dhis3);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;display:none;z-index:80;max-width:min(520px,90vw);text-align:center}
 [hidden]{display:none!important}
 @media (max-width:420px){.appbar .menubtn span{display:none}.appbar .menubtn{padding:10px}.icflogo{width:96px;height:56px}.ctx b{font-size:17px}.sum span{font-size:10px}}
@@ -315,6 +331,8 @@ body.v-tablet .stcards,body.v-desktop .stcards{grid-template-columns:repeat(4,1f
     <button class="mi" data-go="tasks"><span class="n"><svg class="u" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg></span><span>Task Tracker</span></button>
     <button class="mi" data-go="summary"><span class="n"><svg class="u" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg></span><span>Summary of tasks by status</span></button>
     <button class="mi" id="mReload"><span class="n"><svg class="u" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span>Refresh from Google Sheets</span></button>
+    <div class="msec">This device is used by</div>
+    <select class="msel" id="meSel" aria-label="This device is used by"></select>
     <div class="msec">Reminders on this device for</div>
     <select class="msel" id="remFor" aria-label="Reminders on this device for"></select>
     <div class="msec">Staff roles</div>
@@ -334,6 +352,18 @@ body.v-tablet .stcards,body.v-desktop .stcards{grid-template-columns:repeat(4,1f
       <button class="btn sec" data-snooze="60">Snooze 1 hour</button>
     </div>
     <p class="hint" style="margin-top:12px">If you do nothing, the next reminder comes in one hour.</p>
+  </div>
+</div>
+<div class="modal" id="cmModal" role="dialog" aria-labelledby="cmTitle">
+  <div class="mbox">
+    <div class="mhead"><b><svg class="u cmic" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></svg> Comments</b><button type="button" class="mclose" id="cmClose" aria-label="Close"><svg class="u" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <h3 id="cmTitle" class="cmtask"></h3>
+    <p id="cmMeta" class="hint"></p>
+    <div class="thread" id="cmThread"></div>
+    <form id="cmForm" class="cmform" autocomplete="off">
+      <textarea name="Text" id="cmText" required maxlength="1000" placeholder="Write a comment or reply"></textarea>
+      <div class="cmrow"><span class="hint" id="cmAs"></span><button class="btn" type="submit"><svg class="u" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Send</button></div>
+    </form>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -468,9 +498,10 @@ const avatar = (s, cls='av') => photoOf(s) ? `<img class="${cls}" src="${esc(pho
 /* ===== data: cached copy first, then Google Sheets ===== */
 let staff = store.get('icf_staff_staff', STAFF_DEFAULT);
 let tasks = store.get('icf_staff_tasks', []);
+let comments = store.get('icf_staff_comments', []);
 let queue = store.get('icf_staff_queue', []);
 function ensureCEO(){ if (!staff.some(isCEO)) staff.unshift(CEO); }
-function save(){ store.set('icf_staff_staff', staff); store.set('icf_staff_tasks', tasks); store.set('icf_staff_queue', queue); }
+function save(){ store.set('icf_staff_staff', staff); store.set('icf_staff_tasks', tasks); store.set('icf_staff_comments', comments); store.set('icf_staff_queue', queue); }
 function setSync(state, txt){ $('syncDot').className = 'dot ' + state; $('syncTxt').textContent = txt; }
 
 async function load(){
@@ -485,6 +516,7 @@ async function load(){
     staff = (j.staff || []).filter(s => String(s.Active).toLowerCase() !== 'no');
     if (staff.length <= 1) staff = STAFF_DEFAULT.map(d => staff.find(s => s.Name === d.Name) || d);
     tasks = j.tasks || [];
+    comments = j.comments || [];
     ensureCEO(); save(); renderAll();
     const t = new Date(); setSync('ok', `Synced with Google Sheets at ${pad(t.getHours())}:${pad(t.getMinutes())}`);
   } catch (e) {
@@ -523,7 +555,7 @@ document.querySelector('[data-go=summary]').onclick = () => { closeMenu(); $('sh
 document.querySelector('[data-go=roles]').onclick = () => { closeMenu(); $('sheet').classList.remove('on'); document.body.style.overflow = ''; showTab('roles'); };
 $('mRoles').innerHTML = ROLES.map((r, i) => `<button class="mi" data-role="${i}"><span class="n">${pad(i+1)}</span><span>${esc(r.title)}</span></button>`).join('');
 $('mRoles').onclick = e => { const b = e.target.closest('[data-role]'); if (b){ closeMenu(); openRole(+b.dataset.role); } };
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeMenu(); closeModal(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeMenu(); closeModal(); closeComments(); } });
 
 function showTab(t){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -615,6 +647,7 @@ function renderDay(){
       <h4>${esc(t.Title)}</h4>${t.Details ? `<p>${esc(t.Details)}</p>` : ''}
       <div class="meta">${t.Time ? `<span class="pill"><svg class="u" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${esc(t.Time)}</span>` : ''}<span>${esc(t.AssignedTo || 'Unassigned')}</span><span class="pill ${String(t.Priority).toLowerCase()}">${esc(t.Priority || 'Medium')}</span>${st === 'late' ? '<span class="pill late">Overdue</span>' : ''}</div>
       <div class="trow"><select data-status aria-label="Status">${['To do','In progress','Done'].map(s => `<option${s === t.Status ? ' selected' : ''}>${s}</option>`).join('')}</select>
+        <button class="cmbtn${cmCount(t) ? ' has' : ''}" data-cm aria-label="Comments"><svg class="u" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>${cmCount(t) || ''}</button>
         <button class="icon" data-edit aria-label="Edit task"><svg class="u" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
         <button class="icon" data-del aria-label="Delete task" style="color:var(--late)"><svg class="u" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div></div>`; }).join('')
     : `<div class="empty">No tasks for this day${filterStaff ? ' for ' + esc(filterStaff) : ''}. Tap Add task to plan one.</div>`;
@@ -629,6 +662,7 @@ $('taskList').onclick = e => {
   const card = e.target.closest('.task'); if (!card) return;
   const t = tasks.find(x => x.TaskID === card.dataset.id); if (!t) return;
   if (e.target.closest('[data-edit]')) openModal(t);
+  if (e.target.closest('[data-cm]')) openComments(t);
   if (e.target.closest('[data-del]') && confirm(`Delete the task "${t.Title}"?`)){
     tasks = tasks.filter(x => x !== t); save(); renderTasks(); toast('Task deleted');
     send({ action: 'deleteTask', task: { TaskID: t.TaskID } });
@@ -724,7 +758,7 @@ document.querySelectorAll('[data-snooze]').forEach(b => b.onclick = () => {
   send({ action: 'snoozeTask', task: { TaskID: t.TaskID, SnoozeUntil: until } });   // also pauses the emails
   toast(`Snoozed for ${mins === 60 ? '1 hour' : mins + ' minutes'}`); closeRem();
 });
-setInterval(() => { checkReminders(); if (!$('pTasks').hidden && !['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName) && !$('taskModal').classList.contains('on')) renderTasks(); }, 30000);
+setInterval(() => { checkReminders(); if (!$('pTasks').hidden && !['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName) && !$('taskModal').classList.contains('on') && !$('cmModal').classList.contains('on')) renderTasks(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
 
 /* ===== summary of tasks by status ===== */
@@ -773,7 +807,44 @@ $('sumStaff').onchange = e => { sumStaff = e.target.value; renderSummary(); };
 $('stCards').onclick = e => { const b = e.target.closest('[data-jump]'); if (!b) return; const d = $('stl-' + b.dataset.jump); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('stLists').onclick = e => { const b = e.target.closest('.sti[data-day]'); if (!b) return; selDay = b.dataset.day; const d = new Date(selDay + 'T00:00:00'); cur = new Date(d.getFullYear(), d.getMonth(), 1); filterStaff = sumStaff; showTab('tasks'); };
 
-function renderAll(){ renderRoles(); renderRemFor(); if (!$('pTasks').hidden) renderTasks(); if (!$('pSummary').hidden) renderSummary(); setTimeout(checkReminders, 300); }
+/* ===== comments on tasks: the CEO comments, staff reply ===== */
+let me = store.get('icf_staff_me', CEO.Name);
+let cmTask = null;
+const cmCount = t => comments.filter(c => c.TaskID === t.TaskID).length;
+function renderMe(){
+  const names = [...new Set(staff.map(s => s.Name))];
+  if (!names.includes(me)) me = CEO.Name;
+  $('meSel').innerHTML = names.map(n => `<option${n === me ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
+$('meSel').onchange = e => { me = e.target.value; store.set('icf_staff_me', me); toast(`This device now comments as ${me}`); };
+function when(ts){ const d = new Date(ts); if (isNaN(d)) return ''; return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function renderThread(){
+  const t = cmTask; if (!t) return;
+  const list = comments.filter(c => c.TaskID === t.TaskID).sort((a, b) => String(a.CreatedAt).localeCompare(String(b.CreatedAt)));
+  const ceoName = (staff.find(isCEO) || CEO).Name;
+  $('cmThread').innerHTML = list.length ? list.map(c => `<div class="msg${c.Author === me ? ' mine' : ''}${c.Author === ceoName ? ' byceo' : ''}">
+      <div class="who">${esc(c.Author)}${c.Author === ceoName ? '<span class="tag">CEO</span>' : ''}</div><p>${esc(c.Text)}</p><time>${when(c.CreatedAt)}</time></div>`).join('')
+    : '<p class="hint">No comments yet. Write the first one below.</p>';
+  $('cmThread').scrollTop = $('cmThread').scrollHeight;
+}
+function openComments(t){
+  cmTask = t; renderMe();
+  $('cmTitle').textContent = t.Title;
+  $('cmMeta').textContent = `${t.AssignedTo || 'Unassigned'} · ${t.Date}${t.Time ? ' at ' + t.Time : ''} · ${t.Status}`;
+  $('cmAs').textContent = `Commenting as ${me}`;
+  renderThread(); $('cmModal').classList.add('on'); setTimeout(() => $('cmText').focus(), 60);
+}
+function closeComments(){ $('cmModal').classList.remove('on'); cmTask = null; }
+$('cmClose').onclick = closeComments;
+$('cmModal').onclick = e => { if (e.target === $('cmModal')) closeComments(); };
+$('cmForm').onsubmit = e => {
+  e.preventDefault(); const text = $('cmText').value.trim(); if (!text || !cmTask) return;
+  const c = { CommentID: 'CMT-' + Date.now().toString(36).toUpperCase(), TaskID: cmTask.TaskID, Author: me, Text: text, CreatedAt: new Date().toISOString() };
+  comments.push(c); save(); $('cmText').value = ''; renderThread(); renderTasks();
+  send({ action: 'addComment', comment: c });
+};
+
+function renderAll(){ renderRoles(); renderRemFor(); renderMe(); if (cmTask) renderThread(); if (!$('pTasks').hidden) renderTasks(); if (!$('pSummary').hidden) renderSummary(); setTimeout(checkReminders, 300); }
 showTab(store.get('icf_staff_tab', 'roles'));
 load();
 </script>
